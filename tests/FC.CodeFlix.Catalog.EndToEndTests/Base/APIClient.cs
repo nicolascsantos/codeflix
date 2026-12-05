@@ -1,4 +1,5 @@
-﻿using FC.CodeFlix.Catalog.Infra.Messaging.JsonPolicies;
+﻿using FC.CodeFlix.Catalog.Application.UseCases.Video.Common;
+using FC.CodeFlix.Catalog.Infra.Messaging.JsonPolicies;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Text;
 using System.Text.Json;
@@ -71,6 +72,19 @@ namespace FC.CodeFlix.Catalog.EndToEndTests.Base
             var parametersDictionary = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(jsonParameters);
             var url = QueryHelpers.AddQueryString(route, parametersDictionary!);
             return url;
+        }
+
+        public async Task<(HttpResponseMessage?, TOutput?)> PostFormData<TOutput>(string route, FileInput file) where TOutput : class
+        {
+            var fileContent = new StreamContent(file.FileStream);
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType);
+
+            using var content = new MultipartFormDataContent();
+            content.Add(fileContent, "media_file", $"media.{file.Extension}");
+
+            var response = await _httpClient.PostAsync(route, content);
+            var output = await GetOutput<TOutput>(response);
+            return (response, output);
         }
     }
 }

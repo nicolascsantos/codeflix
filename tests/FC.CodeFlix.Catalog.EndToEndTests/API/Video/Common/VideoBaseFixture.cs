@@ -1,4 +1,5 @@
 ﻿using FC.CodeFlix.Catalog.API.APIModels.Video;
+using FC.CodeFlix.Catalog.Application.UseCases.Video.Common;
 using FC.CodeFlix.Catalog.Domain.Enum;
 using FC.CodeFlix.Catalog.Domain.Events;
 using FC.CodeFlix.Catalog.Domain.SeedWork.SearchableRepository;
@@ -19,8 +20,8 @@ namespace FC.CodeFlix.Catalog.EndToEndTests.API.Video.Common
         private const string VIDEO_CREATED_QUEUE = "video.created.queue";
         private const string ROUTING_KEY = "video.created";
 
-        public VideoPersistence VideoPersistence { get; set; }
-        public readonly CastMemberPersistence CastMemberPersistence;
+        public VideoPersistence VideoPersistence { get; private set; }
+        public CastMemberPersistence CastMemberPersistence { get; private set; }
 
         public VideoBaseFixture() : base()
         {
@@ -136,6 +137,13 @@ namespace FC.CodeFlix.Catalog.EndToEndTests.API.Video.Common
                    Thread.Sleep(1);
                    return GetValidVideoWithAllProperties(title);
                }).ToList();
+
+        public FileInput GetValidImageFileInput()
+        {
+            var streamExample = new MemoryStream(Encoding.ASCII.GetBytes("test"));
+            var thumbFileInput = new FileInput("jpg", streamExample, "image/jpeg");
+            return thumbFileInput;
+        }
 
 
         #endregion
