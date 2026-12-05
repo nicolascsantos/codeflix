@@ -16,7 +16,7 @@ namespace FC.CodeFlix.Catalog.UnitTests.Application.Common
             var name = StorageName.Create(exampleId, propertyName, exampleExtension);
 
             name.Should().NotBeNull();
-            name.Should().Be($"{exampleId}-{propertyName}.{exampleExtension}");
+            name.Should().Be($"{exampleId}/{propertyName}.{exampleExtension}");
         }
     }
 }

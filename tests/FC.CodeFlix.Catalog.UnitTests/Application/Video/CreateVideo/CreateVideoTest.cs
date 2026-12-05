@@ -237,26 +237,26 @@ namespace FC.CodeFlix.Catalog.UnitTests.Application.Video.CreateVideo
             var repositoryMock = new Mock<IVideoRepository>();
             var unitOfWorkMock = new Mock<IUnitOfWork>();
             var storageService = new Mock<IStorageService>();
-            var expectedBannerName = $"-banner.jpg";
-            var expectedThumbName = "-thumb.jpg";
-            var expectedThumbHalfName = "-thumbhalf.jpg";
+            var expectedBannerName = $"/banner.jpg";
+            var expectedThumbName = "/thumb.jpg";
+            var expectedThumbHalfName = "/thumbhalf.jpg";
 
             storageService.Setup(x => x.Upload(
-                It.Is<string>(x => x.Contains("-banner")),
+                It.Is<string>(x => x.EndsWith("/banner.jpg")),
                 It.IsAny<Stream>(),
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>())
             ).ReturnsAsync(expectedBannerName);
 
             storageService.Setup(x => x.Upload(
-                It.Is<string>(x => x.Contains("-thumb")),
+                It.Is<string>(x => x.EndsWith("/thumb.jpg")),
                 It.IsAny<Stream>(),
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>())
             ).ReturnsAsync(expectedThumbName);
 
             storageService.Setup(x => x.Upload(
-                It.Is<string>(x => x.Contains("-thumbhalf")),
+                It.Is<string>(x => x.EndsWith("/thumbhalf.jpg")),
                 It.IsAny<Stream>(),
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>())
@@ -276,7 +276,10 @@ namespace FC.CodeFlix.Catalog.UnitTests.Application.Video.CreateVideo
                 storageService.Object
             );
 
-            var input = _fixture.GetValidInputWithAllImages();
+            var input = _fixture.GetValidInput(
+                thumb: _fixture.GetValidImageFileInput(),
+                banner: _fixture.GetValidImageFileInput(),
+                thumbHalf: _fixture.GetValidImageFileInput());
 
             var output = await useCase.Handle(input, CancellationToken.None);
 
@@ -756,7 +759,7 @@ namespace FC.CodeFlix.Catalog.UnitTests.Application.Video.CreateVideo
         {
 
             var storageService = new Mock<IStorageService>();
-            var expectedBannerName = $"-banner.jpg";
+            var expectedBannerName = $"/banner.jpg";
 
             storageService.Setup(x => x.Upload(
                 It.IsAny<string>(),
@@ -790,21 +793,21 @@ namespace FC.CodeFlix.Catalog.UnitTests.Application.Video.CreateVideo
             var storageServiceMock = new Mock<IStorageService>();
 
             storageServiceMock.Setup(x => x.Upload(
-                It.Is<string>(x => x.Contains("-banner")),
+                It.Is<string>(x => x.EndsWith("/banner.jpg")),
                 It.IsAny<Stream>(),
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>())
-            ).ReturnsAsync("-banner.jpg");
+            ).ReturnsAsync("/banner.jpg");
 
             storageServiceMock.Setup(x => x.Upload(
-                It.Is<string>(x => x.Contains("-thumb")),
+                It.Is<string>(x => x.EndsWith("/thumb.jpg")),
                 It.IsAny<Stream>(),
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>())
-            ).ReturnsAsync("-thumb.jpg");
+            ).ReturnsAsync("/thumb.jpg");
 
             storageServiceMock.Setup(x => x.Upload(
-                It.Is<string>(x => x.Contains("-thumbhalf")),
+                It.Is<string>(x => x.EndsWith("/thumbhalf.jpg")),
                 It.IsAny<Stream>(),
                 It.IsAny<string>(),
                 It.IsAny<CancellationToken>())
@@ -819,14 +822,17 @@ namespace FC.CodeFlix.Catalog.UnitTests.Application.Video.CreateVideo
                 storageServiceMock.Object
             );
 
-            var input = _fixture.GetValidInputWithAllImages();
+            var input = _fixture.GetValidInput(
+                thumb: _fixture.GetValidImageFileInput(),
+                banner: _fixture.GetValidImageFileInput(),
+                thumbHalf: _fixture.GetValidImageFileInput());
 
             var action = async ()
                     => await useCase.Handle(input, CancellationToken.None);
 
             await action.Should().ThrowAsync<Exception>().WithMessage("Something went wrong with the upload.");
 
-            storageServiceMock.Verify(x => x.Delete(It.Is<string>(x => x == "-banner.jpg" || x == "-thumb.jpg"), It.IsAny<CancellationToken>()), Times.Exactly(2));
+            storageServiceMock.Verify(x => x.Delete(It.Is<string>(x => x == "/banner.jpg" || x == "/thumb.jpg"), It.IsAny<CancellationToken>()), Times.Exactly(2));
         }
 
         [Fact(DisplayName = nameof(ThrowsExceptionAndRollbackMediasUploadInCommitErrorCases))]

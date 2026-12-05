@@ -118,7 +118,7 @@ namespace FC.CodeFlix.Catalog.Application.UseCases.Video.CreateVideo
             if (request.Thumb is not null)
             {
                 var thumbUrl = await _storageService.Upload(
-                    $"{video.Id}-thumb.{request.Thumb.Extension}",
+                    StorageName.Create(video.Id, "thumb", request.Thumb.Extension),
                     request.Thumb.FileStream,
                     request.Thumb.ContentType,
                     cancellationToken
@@ -129,7 +129,7 @@ namespace FC.CodeFlix.Catalog.Application.UseCases.Video.CreateVideo
             if (request.Banner is not null)
             {
                 var bannerUrl = await _storageService.Upload(
-                    $"{video.Id}-banner.{request.Banner.Extension}",
+                    StorageName.Create(video.Id, "banner", request.Banner.Extension),
                     request.Banner.FileStream,
                     request.Banner.ContentType,
                     cancellationToken);
@@ -139,7 +139,7 @@ namespace FC.CodeFlix.Catalog.Application.UseCases.Video.CreateVideo
             if (request.ThumbHalf is not null)
             {
                 var thumbHalfUrl = await _storageService.Upload(
-                    $"{video.Id}-thumbhalf.{request.ThumbHalf.Extension}",
+                    StorageName.Create(video.Id, "thumbhalf", request.ThumbHalf.Extension),
                     request.ThumbHalf.FileStream,
                     request.ThumbHalf.ContentType,
                     cancellationToken
