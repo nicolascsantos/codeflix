@@ -12,27 +12,15 @@ namespace FC.Codeflix.Catalog.Infra.Data.EF.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
-                name: "FK_Media_Videos_MediaId",
+                name: "FK_Media_Videos_Id",
                 table: "Media");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_Media_Videos_TrailerId",
+                name: "FK_Media_Videos_VideoId",
                 table: "Media");
 
             migrationBuilder.DropIndex(
-                name: "IX_Media_MediaId",
-                table: "Media");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Media_TrailerId",
-                table: "Media");
-
-            migrationBuilder.DropColumn(
-                name: "MediaId",
-                table: "Media");
-
-            migrationBuilder.DropColumn(
-                name: "TrailerId",
+                name: "IX_Media_VideoId",
                 table: "Media");
 
             migrationBuilder.AddColumn<Guid>(
@@ -48,6 +36,13 @@ namespace FC.Codeflix.Catalog.Infra.Data.EF.Migrations
                 type: "char(36)",
                 nullable: true,
                 collation: "ascii_general_ci");
+
+            migrationBuilder.Sql("UPDATE Videos v INNER JOIN Media m ON m.Id = v.Id SET v.MediaId = m.Id");
+            migrationBuilder.Sql("UPDATE Videos v INNER JOIN Media m ON m.VideoId = v.Id SET v.TrailerId = m.Id");
+
+            migrationBuilder.DropColumn(
+                name: "VideoId",
+                table: "Media");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Videos_MediaId",
@@ -95,6 +90,15 @@ namespace FC.Codeflix.Catalog.Infra.Data.EF.Migrations
                 name: "IX_Videos_TrailerId",
                 table: "Videos");
 
+            migrationBuilder.AddColumn<Guid>(
+                name: "VideoId",
+                table: "Media",
+                type: "char(36)",
+                nullable: true,
+                collation: "ascii_general_ci");
+
+            migrationBuilder.Sql("UPDATE Media m INNER JOIN Videos v ON v.TrailerId = m.Id SET m.VideoId = v.Id");
+
             migrationBuilder.DropColumn(
                 name: "MediaId",
                 table: "Videos");
@@ -103,43 +107,24 @@ namespace FC.Codeflix.Catalog.Infra.Data.EF.Migrations
                 name: "TrailerId",
                 table: "Videos");
 
-            migrationBuilder.AddColumn<Guid>(
-                name: "MediaId",
-                table: "Media",
-                type: "char(36)",
-                nullable: true,
-                collation: "ascii_general_ci");
-
-            migrationBuilder.AddColumn<Guid>(
-                name: "TrailerId",
-                table: "Media",
-                type: "char(36)",
-                nullable: true,
-                collation: "ascii_general_ci");
-
             migrationBuilder.CreateIndex(
-                name: "IX_Media_MediaId",
+                name: "IX_Media_VideoId",
                 table: "Media",
-                column: "MediaId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Media_TrailerId",
-                table: "Media",
-                column: "TrailerId",
+                column: "VideoId",
                 unique: true);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_Media_Videos_MediaId",
+                name: "FK_Media_Videos_Id",
                 table: "Media",
-                column: "MediaId",
+                column: "Id",
                 principalTable: "Videos",
-                principalColumn: "Id");
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
 
             migrationBuilder.AddForeignKey(
-                name: "FK_Media_Videos_TrailerId",
+                name: "FK_Media_Videos_VideoId",
                 table: "Media",
-                column: "TrailerId",
+                column: "VideoId",
                 principalTable: "Videos",
                 principalColumn: "Id");
         }

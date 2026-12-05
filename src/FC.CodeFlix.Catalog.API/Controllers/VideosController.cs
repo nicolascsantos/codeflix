@@ -79,5 +79,20 @@ namespace FC.CodeFlix.Catalog.API.Controllers
             var output = await _mediator.Send(new DeleteVideoInput(id), cancellationToken);
             return NoContent();
         }
+
+        [HttpPost("{id::guid}/medias/{type}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+        public async Task<IActionResult> UploadMedia(
+            [FromRoute] Guid id,
+            [FromRoute] string type,
+            [FromForm] UploadMediaAPIInput apiInput,
+            CancellationToken cancellationToken)
+        {
+            var input = apiInput.ToUploadMediasInput(id, type);
+            await _mediator.Send(input, cancellationToken);
+            return NoContent();
+        }
     }
 }

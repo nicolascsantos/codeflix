@@ -145,6 +145,13 @@ namespace FC.CodeFlix.Catalog.EndToEndTests.API.Video.Common
             return thumbFileInput;
         }
 
+        public FileInput GetValidMediaFileInput()
+        {
+            var streamExample = new MemoryStream(Encoding.ASCII.GetBytes("test"));
+            var thumbFileInput = new FileInput("mp4", streamExample, "video/mp4");
+            return thumbFileInput;
+        }
+
 
         #endregion
 
@@ -182,6 +189,7 @@ namespace FC.CodeFlix.Catalog.EndToEndTests.API.Video.Common
             await channel.ExchangeDeclareAsync(exchange, "direct", durable: true, autoDelete: true);
             await channel.QueueDeclareAsync(VIDEO_CREATED_QUEUE, durable: true, exclusive: false, autoDelete: false);
             await channel.QueueBindAsync(VIDEO_CREATED_QUEUE, exchange, ROUTING_KEY);
+            await channel.QueuePurgeAsync(VIDEO_CREATED_QUEUE);
         }
 
         public async Task TearDownRabbitMQ()

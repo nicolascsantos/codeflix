@@ -5,9 +5,9 @@ namespace FC.CodeFlix.Catalog.Application.UseCases.Video.UploadMedias
 {
     public record UploadMediasInput(
         Guid VideoId,
-        FileInput? VideoFile,
-        FileInput? TrailerFile,
-        FileInput? BannerFile,
-        FileInput? ThumbFile,
-        FileInput? ThumbHalfFile) : IRequest<Unit>;
+        FileInput? VideoFile = null,
+        FileInput? TrailerFile = null,
+        FileInput? BannerFile = null,
+        FileInput? ThumbFile = null,
+        FileInput? ThumbHalfFile = null) : IRequest<Unit>;
 }

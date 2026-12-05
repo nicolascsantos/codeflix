@@ -204,7 +204,21 @@ namespace FC.Codeflix.Catalog.Infra.Data.EF.Repositories
 
         public async Task Update(Video video, CancellationToken cancellationToken)
         {
+            var persistedMedia = await _videos.AsNoTracking()
+                .Where(x => x.Id == video.Id)
+                .Select(x => new
+                {
+                    MediaId = Microsoft.EntityFrameworkCore.EF.Property<Guid?>(x, "MediaId"),
+                    TrailerId = Microsoft.EntityFrameworkCore.EF.Property<Guid?>(x, "TrailerId")
+                })
+                .SingleAsync(cancellationToken);
+
             _videos.Update(video);
+
+            if (video.Media is not null && video.Media.Id != persistedMedia.MediaId)
+                _context.Entry(video.Media).State = EntityState.Added;
+            if (video.Trailer is not null && video.Trailer.Id != persistedMedia.TrailerId)
+                _context.Entry(video.Trailer).State = EntityState.Added;
 
             _videosCategories.RemoveRange(_videosCategories
                     .Where(x => x.VideoId == video.Id));

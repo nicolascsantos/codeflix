@@ -144,7 +144,7 @@ namespace FC.CodeFlix.Catalog.Application.UseCases.Video.UploadMedias
             {
                 var mediaName = StorageName.Create(
                     video.Id,
-                    nameof(video.Thumb),
+                    nameof(video.ThumbHalf),
                     request.ThumbHalfFile.Extension
                 );
 
