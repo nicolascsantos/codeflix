@@ -1,8 +1,12 @@
 ﻿using FC.CodeFlix.Catalog.API.APIModels.Video;
 using FC.CodeFlix.Catalog.Domain.Enum;
+using FC.CodeFlix.Catalog.Domain.Events;
 using FC.CodeFlix.Catalog.Domain.SeedWork.SearchableRepository;
 using FC.CodeFlix.Catalog.EndToEndTests.API.CastMember.Common;
 using FC.CodeFlix.Catalog.EndToEndTests.API.Genre.Common;
+using FC.CodeFlix.Catalog.Infra.Messaging.JsonPolicies;
+using System.Text;
+using System.Text.Json;
 using DomainEntity = FC.CodeFlix.Catalog.Domain.Entity;
 
 namespace FC.CodeFlix.Catalog.EndToEndTests.API.Video.Common
@@ -12,6 +16,9 @@ namespace FC.CodeFlix.Catalog.EndToEndTests.API.Video.Common
 
     public class VideoBaseFixture : GenreBaseFixture
     {
+        private const string VIDEO_CREATED_QUEUE = "video.created.queue";
+        private const string ROUTING_KEY = "video.created";
+
         public VideoPersistence VideoPersistence { get; set; }
         public readonly CastMemberPersistence CastMemberPersistence;
 
@@ -156,6 +163,43 @@ namespace FC.CodeFlix.Catalog.EndToEndTests.API.Video.Common
         public string GetValidName()
             => Faker.Name.FullName();
 
+        #endregion
+
+        #region RabbitMQ
+        public async Task SetupRabbitMQ()
+        {
+            var channel = await WebAppFactory.RabbitMQChannel;
+            var exchange = WebAppFactory.RabbitMQConfiguration.Exchange
+                ?? throw new InvalidOperationException("RabbitMQ exchange is not configured.");
+            await channel.ExchangeDeclareAsync(exchange, "direct", durable: true, autoDelete: true);
+            await channel.QueueDeclareAsync(VIDEO_CREATED_QUEUE, durable: true, exclusive: false, autoDelete: false);
+            await channel.QueueBindAsync(VIDEO_CREATED_QUEUE, exchange, ROUTING_KEY);
+        }
+
+        public async Task TearDownRabbitMQ()
+        {
+            var channel = await WebAppFactory.RabbitMQChannel;
+            var exchange = WebAppFactory.RabbitMQConfiguration.Exchange;
+            await channel.QueueUnbindAsync(VIDEO_CREATED_QUEUE, exchange, ROUTING_KEY);
+            await channel.QueueDeleteAsync(VIDEO_CREATED_QUEUE, false, false);
+            await channel.ExchangeDeleteAsync(exchange, false);
+        }
+
+        public async Task<(VideoUploadedEvent?, uint)> ReadMessageFromRabbitMQ()
+        {
+            var channel = await WebAppFactory.RabbitMQChannel;
+            var consumingResult = await channel.BasicGetAsync(VIDEO_CREATED_QUEUE, true)
+                ?? throw new InvalidOperationException($"Queue '{VIDEO_CREATED_QUEUE}' is empty.");
+            var rawMessage = consumingResult.Body.ToArray();
+            var stringMessage = Encoding.UTF8.GetString(rawMessage);
+            var jsonOptions = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = new JsonSnakeCasePolicy(),
+            };
+            var @event = JsonSerializer.Deserialize<VideoUploadedEvent>(stringMessage, jsonOptions)
+                ?? throw new InvalidOperationException("RabbitMQ message contains a null video uploaded event.");
+            return (@event, consumingResult.MessageCount);
+        }
         #endregion
 
     }

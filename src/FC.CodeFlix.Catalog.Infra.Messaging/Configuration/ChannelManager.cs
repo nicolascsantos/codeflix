@@ -4,11 +4,11 @@ namespace FC.CodeFlix.Catalog.Infra.Messaging.Configuration
 {
     public class ChannelManager
     {
-        private readonly IConnection _connection;
+        private readonly Task<IConnection> _connection;
         private IChannel? _channel = null;
         private readonly SemaphoreSlim _semaphore = new(1, 1);
 
-        public ChannelManager(IConnection connection)
+        public ChannelManager(Task<IConnection> connection)
         {
             _connection = connection;
         }
@@ -20,7 +20,7 @@ namespace FC.CodeFlix.Catalog.Infra.Messaging.Configuration
             {
                 if (_channel is null || _channel.IsClosed)
                 {
-                    _channel = await _connection.CreateChannelAsync();
+                    _channel = await (await _connection).CreateChannelAsync();
                 }
                 return _channel;
             }

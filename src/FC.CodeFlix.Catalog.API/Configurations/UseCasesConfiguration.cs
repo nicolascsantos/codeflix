@@ -68,12 +68,7 @@ namespace FC.CodeFlix.Catalog.API.Configurations
 
             services.AddSingleton<ChannelManager>();
 
-            services.AddTransient<Task<IMessageProducer>>(async sp =>
-            {
-                var channelManager = sp.GetRequiredService<ChannelManager>();
-                var config = sp.GetRequiredService<IOptions<RabbitMQConfiguration>>();
-                return new RabbitMQProducer(await channelManager.GetChannel(), config);
-            });
+            services.AddTransient<IMessageProducer, RabbitMQProducer>();
 
             return services;
         }

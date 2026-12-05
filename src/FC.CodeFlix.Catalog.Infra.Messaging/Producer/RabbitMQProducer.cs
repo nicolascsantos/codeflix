@@ -9,12 +9,12 @@ namespace FC.CodeFlix.Catalog.Infra.Messaging.Producer
 {
     public class RabbitMQProducer : IMessageProducer
     {
-        private readonly IChannel _channel;
+        private readonly ChannelManager _channelManager;
         private readonly string _exchange;
 
-        public RabbitMQProducer(IChannel channel, IOptions<RabbitMQConfiguration> options)
+        public RabbitMQProducer(ChannelManager channelManager, IOptions<RabbitMQConfiguration> options)
         {
-            _channel = channel;
+            _channelManager = channelManager;
             _exchange = options.Value.Exchange!;
         }
 
@@ -26,7 +26,8 @@ namespace FC.CodeFlix.Catalog.Infra.Messaging.Producer
                 PropertyNamingPolicy = new JsonSnakeCasePolicy()
             };
             var @event = JsonSerializer.SerializeToUtf8Bytes(message, jsonOptions);
-            await _channel.BasicPublishAsync(
+            var channel = await _channelManager.GetChannel();
+            await channel.BasicPublishAsync(
                 exchange: _exchange,
                 routingKey: routingKey,
                 body: @event,
