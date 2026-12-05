@@ -20,7 +20,10 @@ namespace FC.CodeFlix.Catalog.Infra.Messaging.Configuration
             {
                 if (_channel is null || _channel.IsClosed)
                 {
-                    _channel = await (await _connection).CreateChannelAsync();
+                    var options = new CreateChannelOptions(
+                        publisherConfirmationsEnabled: true,
+                        publisherConfirmationTrackingEnabled: true);
+                    _channel = await (await _connection).CreateChannelAsync(options);
                 }
                 return _channel;
             }

@@ -26,7 +26,10 @@ namespace FC.CodeFlix.Catalog.UnitTests.Infra.Messaging
             (await channelTask).Should().BeSameAs(channel.Object);
             (await manager.GetChannel()).Should().BeSameAs(channel.Object);
             connection.Verify(x => x.CreateChannelAsync(
-                It.IsAny<CreateChannelOptions?>(), It.IsAny<CancellationToken>()), Times.Once);
+                It.Is<CreateChannelOptions>(options =>
+                    options.PublisherConfirmationsEnabled &&
+                    options.PublisherConfirmationTrackingEnabled),
+                It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }
